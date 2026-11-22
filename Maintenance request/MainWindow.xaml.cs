@@ -63,7 +63,7 @@ public partial class MainWindow : MetroWindow
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = new("ar-LY");
         System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = new("ar-LY");
         lus.Text = App.curr_user?.User_Name ?? ""; WelcomeText.Text = "مرحبًا، " + lus.Text;
-        vesion.Text = "الإصدار " + (typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "1.0.0");
+        vesion.Text = "الإصدار " + (typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "2.0.0.0");
         timer_Tick(this, EventArgs.Empty); clockTimer.Start();
         try
         {

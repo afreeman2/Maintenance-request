@@ -9,10 +9,18 @@
     <UseWPF>true</UseWPF>
     <Platforms>AnyCPU;x64</Platforms>
     <ApplicationIcon>Resources\maintenance-request-bell.ico</ApplicationIcon>
-    <ApplicationTitle>منظومة طلب الصيانة</ApplicationTitle>
-    <AssemblyTitle>منظومة طلب الصيانة</AssemblyTitle>
-    <Product>منظومة طلب الصيانة</Product>
+   
     <ApplicationManifest Condition="'$(InstalledBuild)' != 'true'">app.manifest</ApplicationManifest>
+    <AssemblyName>Maintenance request</AssemblyName>
+    <PackageId>Maintenance request</PackageId>
+    <Title>تطبيق طلب الصيانة</Title>
+    <Version>2.0.0</Version>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
+    <Authors>ادارة تقنية المعلومات والاتصالات</Authors>
+    <Company>صندوق الضمان الاجتماعي</Company>
+    <Product>تطبيق طلب الصيانة</Product>
+    <Description>تطبيق إدارة الطلبات والصيانة</Description>
   </PropertyGroup>
 
   <ItemGroup>

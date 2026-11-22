@@ -64,6 +64,8 @@
                                     <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                                         <icons:PackIconMaterial Kind="BellRingOutline" Foreground="#E2C58E" Width="21" Height="21" Margin="0,0,12,0" />
                                         <TextBlock Text="تابع إشعارات وحالة الطلب" Foreground="White" />
+                                        <TextBlock Text="الإصدار 2.0.0.0" Foreground="#E2C58E" Margin="74,0,0,0" />
+
                                     </StackPanel>
                                 </StackPanel>
                             </Border>

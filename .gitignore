@@ -360,5 +360,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+/Maintenance request/Maintenance request.7z
+
 # ملفات الفحص المؤقتة وإعدادات الاتصال المحلية لا تُرفع إلى المستودع.
 /tmp/
