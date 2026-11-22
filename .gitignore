@@ -364,3 +364,15 @@ FodyWeavers.xsd
 
 # ملفات الفحص المؤقتة وإعدادات الاتصال المحلية لا تُرفع إلى المستودع.
 /tmp/
+
+# نرفع ملفات إصدار Release من مسارها الأصلي ونبقي بقية مخرجات البناء محلية.
+!/Maintenance request/bin/
+/Maintenance request/bin/*
+!/Maintenance request/bin/x64/
+/Maintenance request/bin/x64/*
+!/Maintenance request/bin/x64/Release/
+!/Maintenance request/bin/x64/Release/**
+
+# تبقى بيانات الاتصال المحلية خارج Git حتى عند وجودها داخل ملفات الإصدار.
+/Maintenance request/bin/x64/Release/**/ConectionString
+/Maintenance request/bin/x64/Release/**/InstalledConnection.dat

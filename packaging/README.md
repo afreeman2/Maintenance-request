@@ -1,5 +1,7 @@
 # تثبيت تطبيق طلبات الصيانة
 
+تُتتبّع ملفات إصدار التطبيق الموجودة في `Maintenance request/bin/x64/Release/` عبر Git LFS. بعد تحديث الإصدار، أضف هذا المجلد إلى الالتزام ثم نفّذ `git push` لرفع ملفاته. تبقى مخرجات Debug وobj وملفا الاتصال المحليان `ConectionString` و`InstalledConnection.dat` خارج التتبع. يتطلب تنزيل الملفات التنفيذية الفعلية توفر Git LFS وتشغيل `git lfs pull` بعد استنساخ المستودع عند الحاجة.
+
 شغّل `output/MaintenanceRequestSetup/Setup.exe` على Windows ‏64 بت. يحتوي المثبّت على التطبيق وملفات .NET Desktop وDevExpress وSQL Client، ويعمل دون إنترنت.
 
 1. أدخل اسم خادم SQL واسم مستخدم SQL وكلمة مروره. يحتاج المثبّت إلى الاتصال بقاعدة `Maintenance_Dabase` المشتركة مع منظومة الخدمات والصيانة.
