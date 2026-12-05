@@ -11,7 +11,7 @@ public partial class T_Emergency_MaintenanceCost
 
     public DateOnly Date_com { get; set; }
 
-    public short? Employe_ID { get; set; }
+    public int? Employe_ID { get; set; }
 
     public DateOnly Date_Modify { get; set; }
 
@@ -29,5 +29,13 @@ public partial class T_Emergency_MaintenanceCost
 
     public int? User_ID { get; set; }
 
-    public virtual ICollection<T_Maintenance_Request> T_Maintenance_Requests { get; set; } = new List<T_Maintenance_Request>();
+    public short Serv_num { get; set; }
+
+    public virtual T_Branch Branch { get; set; }
+
+    public virtual T_Build T_Build { get; set; }
+
+    public virtual T_Location T_Location { get; set; }
+
+    public virtual T_Service T_Service { get; set; }
 }

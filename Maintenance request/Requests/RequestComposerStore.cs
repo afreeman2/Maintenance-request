@@ -20,12 +20,16 @@ public sealed class RequestComposerStore(Func<Cont_maintContext>? factory = null
         if (string.IsNullOrWhiteSpace(description)) throw new InvalidOperationException("أدخل تفاصيل طلب الصيانة.");
         await using var db = Create();
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, token);
-        var user = await db.T_Maintenance_request_Users.AsNoTracking().SingleOrDefaultAsync(x => x.User_ID == ownerId, token)
+        var user = await db.T_Maintenance_request_Users.AsNoTracking().SingleOrDefaultAsync(x => x.User_ID == ownerId
+            && x.Branch_ID == App.Branch_ID && x.Location_ID == App.Location_ID && x.Location == App.Location, token)
             ?? throw new InvalidOperationException("تعذر تحديد حساب المستخدم الحالي.");
-        var service = await db.T_Services.AsNoTracking().SingleOrDefaultAsync(x => x.Serv_num == serviceId, token)
+        var service = await db.T_Services.AsNoTracking().SingleOrDefaultAsync(x => x.Serv_num == serviceId
+            && x.Branch_ID == App.Branch_ID && x.Location_ID == App.Location_ID && x.Location == App.Location, token)
             ?? throw new InvalidOperationException("الخدمة المختارة لم تعد موجودة؛ حدّث القائمة.");
-        var build = await db.T_Builds.AsNoTracking().SingleOrDefaultAsync(x => x.Build_ID == user.Build_ID, token);
-        var management = await db.T_Mangment_Requests.AsNoTracking().SingleOrDefaultAsync(x => x.Mangment_Request_ID == user.Mangment_Request_ID, token);
+        var build = await db.T_Builds.AsNoTracking().SingleOrDefaultAsync(x => x.Build_ID == user.Build_ID
+            && x.Branch_ID == App.Branch_ID && x.Location_ID == App.Location_ID && x.Location == App.Location, token);
+        var management = await db.T_Mangment_Requests.AsNoTracking().SingleOrDefaultAsync(x => x.Mangment_Request_ID == user.Mangment_Request_ID
+            && x.Branch_ID == App.Branch_ID && x.Location_ID == App.Location_ID && x.Location == App.Location, token);
         // وقت موحد يربط نسخة الحدث بين التطبيق والمنظومة ويمنع إعادة تنبيه الإرسال.
         var sentAt = DateTime.Now;
         var request = new T_Notif_Action_User { User_ID = ownerId, User_Name = user.User_Name,
@@ -49,6 +53,9 @@ public sealed class RequestComposerStore(Func<Cont_maintContext>? factory = null
     {
         if (from > to) throw new InvalidOperationException("بداية الفترة يجب ألا تتجاوز نهايتها.");
         await using var db = Create();
+        bool ownerInBranch = await db.T_Maintenance_request_Users.AnyAsync(x => x.User_ID == owner
+            && x.Branch_ID == App.Branch_ID && x.Location_ID == App.Location_ID && x.Location == App.Location, token);
+        if (!ownerInBranch) return [];
         return await db.T_Notif_Action_Users.AsNoTracking().Where(x => x.User_ID == owner && x.OP_ID == 1
             && (x.MaintenanceCosts_No == null || x.MaintenanceCosts_No <= 0) && x.ndate >= from && x.ndate <= to)
             .OrderByDescending(x => x.ID).ToListAsync(token);

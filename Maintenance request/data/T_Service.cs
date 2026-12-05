@@ -19,5 +19,5 @@ public partial class T_Service
 
     public string Location { get; set; }
 
-    public virtual ICollection<T_Maintenance_Request> T_Maintenance_Requests { get; set; } = new List<T_Maintenance_Request>();
+    public virtual ICollection<T_Emergency_MaintenanceCost> T_Emergency_MaintenanceCosts { get; set; } = new List<T_Emergency_MaintenanceCost>();
 }

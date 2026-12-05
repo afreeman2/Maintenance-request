@@ -21,6 +21,8 @@ public partial class T_Build
 
     public string Location { get; set; }
 
+    public virtual ICollection<T_Emergency_MaintenanceCost> T_Emergency_MaintenanceCosts { get; set; } = new List<T_Emergency_MaintenanceCost>();
+
     public virtual ICollection<T_Maintenance_Request> T_Maintenance_Requests { get; set; } = new List<T_Maintenance_Request>();
 
     public virtual ICollection<T_Maintenance_request_User> T_Maintenance_request_Users { get; set; } = new List<T_Maintenance_request_User>();

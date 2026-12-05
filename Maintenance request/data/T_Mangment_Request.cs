@@ -11,5 +11,11 @@ public partial class T_Mangment_Request
 
     public string Mangment_Request { get; set; }
 
+    public short Location_ID { get; set; }
+
+    public short Branch_ID { get; set; }
+
+    public string Location { get; set; }
+
     public virtual ICollection<T_Maintenance_request_User> T_Maintenance_request_Users { get; set; } = new List<T_Maintenance_request_User>();
 }

@@ -36,6 +36,10 @@
 
   <ItemGroup>
     <Content Include="MINICO.ico" />
+    <!-- يوجّه نسخة طلب الصيانة إلى قاعدة الصيانة على المثيل الافتراضي المعتمد. -->
+    <Content Include="ConectionString">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

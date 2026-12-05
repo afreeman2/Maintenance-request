@@ -14,9 +14,13 @@ public partial class Cont_maintContext : DbContext
     {
     }
 
+    public virtual DbSet<T_Branch> T_Branches { get; set; }
+
     public virtual DbSet<T_Build> T_Builds { get; set; }
 
     public virtual DbSet<T_Emergency_MaintenanceCost> T_Emergency_MaintenanceCosts { get; set; }
+
+    public virtual DbSet<T_Location> T_Locations { get; set; }
 
     public virtual DbSet<T_Maintenance_Request> T_Maintenance_Requests { get; set; }
 
@@ -28,21 +32,28 @@ public partial class Cont_maintContext : DbContext
 
     public virtual DbSet<T_Notif_Action_User> T_Notif_Action_Users { get; set; }
 
-    public virtual DbSet<T_Request_notification> T_Request_notifications { get; set; }
-
     public virtual DbSet<T_Service> T_Services { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<T_Branch>(entity =>
+        {
+            entity.HasKey(e => e.Branch_ID);
+
+            entity.ToTable("T_Branch");
+
+            entity.Property(e => e.Branch_ID).ValueGeneratedNever();
+            entity.Property(e => e.Branch).HasMaxLength(50);
+        });
+
         modelBuilder.Entity<T_Build>(entity =>
         {
             entity.HasKey(e => new { e.Location, e.Location_ID, e.Branch_ID, e.Build_ID });
 
             entity.ToTable("T_Build");
 
-            entity.HasIndex(e => e.Build_ID, "UQ_T_Build_Build_ID").IsUnique();
-
             entity.Property(e => e.Location).HasMaxLength(200);
+            entity.Property(e => e.Build_ID).ValueGeneratedOnAdd();
             entity.Property(e => e.Build)
                 .IsRequired()
                 .HasMaxLength(50);
@@ -53,48 +64,78 @@ public partial class Cont_maintContext : DbContext
         {
             entity.HasKey(e => new { e.Location, e.Location_ID, e.Branch_ID, e.Emergency_MaintenanceCosts_No });
 
-            entity.HasIndex(e => e.Emergency_MaintenanceCosts_No, "UQ_T_Emergency_MaintenanceCosts_Emergency_MaintenanceCosts_No").IsUnique();
+            entity.Property(e => e.Location).HasMaxLength(200);
+
+            entity.HasOne(d => d.Branch).WithMany(p => p.T_Emergency_MaintenanceCosts)
+                .HasForeignKey(d => d.Branch_ID)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_T_Emergency_MaintenanceCosts_T_Branch");
+
+            entity.HasOne(d => d.T_Location).WithMany(p => p.T_Emergency_MaintenanceCosts)
+                .HasForeignKey(d => new { d.Location, d.Location_ID, d.Branch_ID })
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_T_Emergency_MaintenanceCosts_T_Locations");
+
+            entity.HasOne(d => d.T_Build).WithMany(p => p.T_Emergency_MaintenanceCosts)
+                .HasForeignKey(d => new { d.Location, d.Location_ID, d.Branch_ID, d.Build_ID })
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_T_Emergency_MaintenanceCosts_T_Build");
+
+            entity.HasOne(d => d.T_Service).WithMany(p => p.T_Emergency_MaintenanceCosts)
+                .HasForeignKey(d => new { d.Location, d.Location_ID, d.Branch_ID, d.Serv_num })
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_T_Emergency_MaintenanceCosts_T_Service");
+        });
+
+        modelBuilder.Entity<T_Location>(entity =>
+        {
+            entity.HasKey(e => new { e.Location, e.Location_ID, e.Branch_ID });
 
             entity.Property(e => e.Location).HasMaxLength(200);
+            entity.Property(e => e.Location_ID).ValueGeneratedOnAdd();
+
+            entity.HasOne(d => d.Branch).WithMany(p => p.T_Locations)
+                .HasForeignKey(d => d.Branch_ID)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_T_Locations_T_Branch");
         });
 
         modelBuilder.Entity<T_Maintenance_Request>(entity =>
         {
-            entity.HasKey(e => e.Request_ID);
+            entity.HasKey(e => new { e.Request_ID, e.Location_ID, e.Branch_ID, e.Location });
 
             entity.ToTable("T_Maintenance_Request");
 
+            entity.Property(e => e.Request_ID).ValueGeneratedOnAdd();
+            entity.Property(e => e.Location).HasMaxLength(200);
             entity.Property(e => e.Description).IsRequired();
             entity.Property(e => e.Request_Date).HasColumnType("datetime");
             entity.Property(e => e.poke_Date).HasColumnType("datetime");
 
-            entity.HasOne(d => d.Build).WithMany(p => p.T_Maintenance_Requests)
-                .HasPrincipalKey(p => p.Build_ID)
-                .HasForeignKey(d => d.Build_ID)
+            entity.HasOne(d => d.T_Location).WithMany(p => p.T_Maintenance_Requests)
+                .HasForeignKey(d => new { d.Location, d.Location_ID, d.Branch_ID })
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_T_Maintenance_Request_T_Locations");
+
+            entity.HasOne(d => d.T_Build).WithMany(p => p.T_Maintenance_Requests)
+                .HasForeignKey(d => new { d.Location, d.Location_ID, d.Branch_ID, d.Build_ID })
                 .HasConstraintName("FK_T_Maintenance_Request_T_Build");
 
-            entity.HasOne(d => d.MaintenanceCosts_NoNavigation).WithMany(p => p.T_Maintenance_Requests)
-                .HasPrincipalKey(p => p.Emergency_MaintenanceCosts_No)
-                .HasForeignKey(d => d.MaintenanceCosts_No)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_T_Maintenance_Request_T_Emergency_MaintenanceCosts");
-
-            entity.HasOne(d => d.Serv_numNavigation).WithMany(p => p.T_Maintenance_Requests)
-                .HasPrincipalKey(p => p.Serv_num)
-                .HasForeignKey(d => d.Serv_num)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_T_Maintenance_Request_T_Service");
-
-            entity.HasOne(d => d.User_Request).WithMany(p => p.T_Maintenance_Requests)
-                .HasForeignKey(d => d.User_Request_ID)
+            entity.HasOne(d => d.T_Maintenance_request_User).WithMany(p => p.T_Maintenance_Requests)
+                .HasPrincipalKey(p => new { p.Location, p.Location_ID, p.Branch_ID, p.User_ID })
+                .HasForeignKey(d => new { d.Location, d.Location_ID, d.Branch_ID, d.User_Request_ID })
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_T_Maintenance_Request_T_Maintenance_request_Users");
         });
 
         modelBuilder.Entity<T_Maintenance_request_User>(entity =>
         {
-            entity.HasKey(e => e.User_ID);
+            entity.HasKey(e => new { e.User_ID, e.Location_ID, e.Location, e.Branch_ID });
 
+            entity.HasIndex(e => new { e.Location, e.Location_ID, e.Branch_ID, e.User_ID }, "UQ_T_Maintenance_request_Users").IsUnique();
+
+            entity.Property(e => e.User_ID).ValueGeneratedOnAdd();
+            entity.Property(e => e.Location).HasMaxLength(200);
             entity.Property(e => e.PC_ID)
                 .IsRequired()
                 .HasMaxLength(50);
@@ -105,30 +146,37 @@ public partial class Cont_maintContext : DbContext
                 .IsRequired()
                 .HasMaxLength(100);
 
+            entity.HasOne(d => d.T_Location).WithMany(p => p.T_Maintenance_request_Users)
+                .HasForeignKey(d => new { d.Location, d.Location_ID, d.Branch_ID })
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_T_Maintenance_request_Users_T_Locations");
+
             entity.HasOne(d => d.Build).WithMany(p => p.T_Maintenance_request_Users)
-                .HasPrincipalKey(p => p.Build_ID)
-                .HasForeignKey(d => d.Build_ID)
+                .HasForeignKey(d => new { d.Location, d.Location_ID, d.Branch_ID, d.Build_ID })
                 .HasConstraintName("FK_T_Maintenance_request_Users_T_Build");
 
             entity.HasOne(d => d.Mangment_Request).WithMany(p => p.T_Maintenance_request_Users)
-                .HasForeignKey(d => d.Mangment_Request_ID)
+                .HasPrincipalKey(p => new { p.Location, p.Location_ID, p.Branch_ID, p.Mangment_Request_ID })
+                .HasForeignKey(d => new { d.Location, d.Location_ID, d.Branch_ID, d.Mangment_Request_ID })
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_T_Maintenance_request_Users_T_Mangment_Request");
         });
 
         modelBuilder.Entity<T_Mangment_Request>(entity =>
         {
-            entity.HasKey(e => e.Mangment_Request_ID);
+            entity.HasKey(e => new { e.Mangment_Request_ID, e.Location_ID, e.Branch_ID, e.Location });
 
             entity.ToTable("T_Mangment_Request");
 
-            entity.Property(e => e.Mangment_Request_ID).ValueGeneratedNever();
+            entity.HasIndex(e => new { e.Location, e.Location_ID, e.Branch_ID, e.Mangment_Request_ID }, "UQ_T_Mangment_Request").IsUnique();
+
+            entity.Property(e => e.Location).HasMaxLength(200);
             entity.Property(e => e.Mangment_Request).IsRequired();
         });
 
         modelBuilder.Entity<T_Notif_Action>(entity =>
         {
-            entity.ToTable("T_Notif_Action", tb => tb.UseSqlOutputClause(false));
+            entity.ToTable("T_Notif_Action");
 
             entity.Property(e => e.Build)
                 .IsRequired()
@@ -158,22 +206,14 @@ public partial class Cont_maintContext : DbContext
             entity.Property(e => e.rendate).HasColumnType("datetime");
         });
 
-        modelBuilder.Entity<T_Request_notification>(entity =>
-        {
-            entity.HasKey(e => new { e.Request_ID, e.User_ID });
-
-            entity.ToTable("T_Request_notification");
-        });
-
         modelBuilder.Entity<T_Service>(entity =>
         {
             entity.HasKey(e => new { e.Location, e.Location_ID, e.Branch_ID, e.Serv_num });
 
             entity.ToTable("T_Service");
 
-            entity.HasIndex(e => e.Serv_num, "UQ_T_Service_Serv_num").IsUnique();
-
             entity.Property(e => e.Location).HasMaxLength(200);
+            entity.Property(e => e.Serv_num).ValueGeneratedOnAdd();
             entity.Property(e => e.Serv_type).HasMaxLength(50);
         });
 

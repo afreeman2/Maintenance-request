@@ -9,13 +9,18 @@ public sealed class ClientNotificationState
 {
     #region حفظ العرض والإخفاء لكل حساب ونسخة عملية
     private long owner;
+    private short branchId;
+    private short locationId;
+    private string location = "";
     private string? file;
     private HashSet<string> entries = [];
-    public void Configure(long userId, string? directory = null)
+    public void Configure(long userId, short selectedBranchId, short selectedLocationId, string selectedLocation, string? directory = null)
     {
-        if (owner == userId && file is not null) return;
-        owner = userId;
-        file = Path.Combine(directory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Maintenance_request", "Notifications"), "receipts-" + userId + ".json");
+        if (owner == userId && branchId == selectedBranchId && locationId == selectedLocationId
+            && location == selectedLocation && file is not null) return;
+        owner = userId; branchId = selectedBranchId; locationId = selectedLocationId; location = selectedLocation;
+        file = Path.Combine(directory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Maintenance_request", "Notifications"),
+            $"receipts-{selectedBranchId}-{selectedLocationId}-{userId}.json");
         try { entries = File.Exists(file) ? JsonSerializer.Deserialize<HashSet<string>>(File.ReadAllText(file)) ?? [] : []; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { entries = []; }
     }

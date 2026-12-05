@@ -2,7 +2,7 @@
                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                      xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls" xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core" xmlns:icons="http://metro.mahapps.com/winfx/xaml/iconpacks" 
-                 dx:ThemeManager.ThemeName="Win11Light" Icon="/Maintenance request;component/Resources/maintenance-request-bell.ico"
+                 dx:ThemeManager.ThemeName="Win11Light" Icon="/Resources/maintenance-request-bell.ico"
                  Title="الدخول إلى طلبات الصيانة" Width="1080" Height="720" MinWidth="940"
                  
                  MinHeight="640" WindowStartupLocation="CenterScreen" Background="Transparent" 
@@ -85,14 +85,30 @@
                 <StackPanel Grid.Row="1" VerticalAlignment="Center">
                     <TextBlock FontSize="30" FontWeight="Bold" Foreground="{StaticResource Client.Ink}"><Run FlowDirection="RightToLeft" Language="ar-ly" Text="تسجيل الدخول"/></TextBlock>
                     <TextBlock Foreground="{StaticResource Client.Muted}" Margin="0,8,0,30"><Run FlowDirection="RightToLeft" Language="ar-ly" Text="ان لم يكن لديك حساب دخول قم بانشاء حساب مستخدم جديد"/></TextBlock>
-                    <TextBlock Text="حساب المستخدم" Style="{StaticResource Client.Label}"/>
+                    <TextBlock Text="الفرع" Style="{StaticResource Client.Label}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="32"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <icons:PackIconMaterial Kind="SourceBranch" Width="20" Height="20" Foreground="{StaticResource Client.Blue}" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Column="1" x:Name="cboBranch" Style="{StaticResource Client.Input}" DisplayMemberPath="Branch" SelectionChanged="Branch_SelectionChanged"/>
+                    </Grid>
+                    <TextBlock Style="{StaticResource Client.ErrorText}" Tag="{Binding ElementName=cboBranch}"/>
+                    <TextBlock Text="حساب المستخدم" Style="{StaticResource Client.Label}" Margin="0,18,0,8"/>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="32"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <icons:PackIconMaterial Kind="AccountOutline" Width="20" Height="20" Foreground="{StaticResource Client.Blue}" VerticalAlignment="Center"/>
-                        <ComboBox Grid.Column="1" x:Name="cboUserFullName" Style="{StaticResource Client.Input}" DisplayMemberPath="User_Name"/>
+                        <ComboBox Grid.Column="1" x:Name="cboUserFullName" Style="{StaticResource Client.Input}" TextSearch.TextPath="User_Name" IsTextSearchEnabled="True">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding User_Name}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
                     </Grid>
                     <TextBlock Style="{StaticResource Client.ErrorText}" Tag="{Binding ElementName=cboUserFullName}"/>
                     <TextBlock Text="كلمة المرور" Style="{StaticResource Client.Label}" Margin="0,24,0,8"/>

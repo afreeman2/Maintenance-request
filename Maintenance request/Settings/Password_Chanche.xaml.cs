@@ -29,7 +29,8 @@ public partial class Password_Chanche : MetroWindow
         try
         {
             long owner = App.curr_user.User_ID;
-            string encoded = await new AccountStore().ChangePasswordAsync(owner, txbPassword.Password, txb_new_Password.Password, txb_sh_Password.Password);
+            string encoded = await new AccountStore().ChangePasswordAsync(owner, App.Branch_ID, App.Location_ID, App.Location,
+                txbPassword.Password, txb_new_Password.Password, txb_sh_Password.Password);
             if (App.curr_user.User_ID == owner) App.curr_user.PassWord = encoded;
             txbPassword.Clear(); txb_new_Password.Clear(); txb_sh_Password.Clear();
             UiMessages.Show(this, "حساب المستخدم", "تم تغيير كلمة المرور.", MessageBoxButton.OK, MessageBoxImage.Information); Close();

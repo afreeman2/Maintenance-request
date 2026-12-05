@@ -31,11 +31,15 @@ public partial class T_Maintenance_Request
 
     public short? notf_count { get; set; }
 
-    public virtual T_Build Build { get; set; }
+    public short Location_ID { get; set; }
 
-    public virtual T_Emergency_MaintenanceCost MaintenanceCosts_NoNavigation { get; set; }
+    public short Branch_ID { get; set; }
 
-    public virtual T_Service Serv_numNavigation { get; set; }
+    public string Location { get; set; }
 
-    public virtual T_Maintenance_request_User User_Request { get; set; }
+    public virtual T_Build T_Build { get; set; }
+
+    public virtual T_Location T_Location { get; set; }
+
+    public virtual T_Maintenance_request_User T_Maintenance_request_User { get; set; }
 }

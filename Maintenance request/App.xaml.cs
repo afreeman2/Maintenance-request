@@ -25,7 +25,13 @@ namespace Maintenance_request
     {
         // متغير للتأكد مما إذا كان التطبيق قُد تم فتحه عن طريق الإشعار
         public static bool LaunchedFromNotification { get; set; } = false;
+        #region الفرع والموقع المعتمدان في جلسة المستخدم
+        // يحددان نطاق بيانات الحساب والطلبات والخدمات طوال جلسة التطبيق.
         public static string Branch_Name = "";
+        public static short Branch_ID;
+        public static short Location_ID;
+        public static string Location = "";
+        #endregion
         public static string DB_US = "";
         public static string from_time = "";
         public static string saPassword = "";
@@ -174,10 +180,11 @@ namespace Maintenance_request
 
         private static string? installedConnectionString;
 
-        // تستعمل جميع الشاشات اتصال النسخة المثبتة، وتبقى صيغة الاتصال القديمة متاحة للنسخ السابقة.
-        internal static string DatabaseConnectionString => installedConnectionString
-            ?? ConfigurationManager.AppSettings["connstring"] + DB_US + ";Password=" + saPassword
-               + ";TrustServerCertificate=True;";
+        // تقرأ جميع الشاشات إعداد قاعدة البيانات الحالي من ملف الاتصال عند كل تشغيل.
+        internal static string DatabaseConnectionString => installedConnectionString is not null
+            ? Maintenance_request.database_cotext.SqlConnectionSettings.Normalize(installedConnectionString)
+            : Maintenance_request.database_cotext.SqlConnectionSettings.Create(
+                ConfigurationManager.AppSettings["connstring"] ?? string.Empty, DB_US, saPassword);
 
         private void Application_Startup(object sender, StartupEventArgs e)
         {
@@ -201,33 +208,28 @@ namespace Maintenance_request
 
 
 
+                string connectionFile = Path.Combine(AppContext.BaseDirectory, "ConectionString");
+                if (File.Exists(connectionFile))
+                {
+                    // يقرأ الملف الخارجي أولًا حتى يسري تغيير الخادم أو قاعدة البيانات دون تعديل الكود.
+                    checkUpRegApp1();
+                    ConfigurationManager.AppSettings["connstring"] = File.ReadAllText(connectionFile).Trim();
+                    CONSTRING = ConfigurationManager.AppSettings["connstring"];
+                    new Login().ShowDialog();
+                    return;
+                }
+
                 string installedSettings = Path.Combine(AppContext.BaseDirectory, InstalledConnectionSettings.FileName);
                 if (File.Exists(installedSettings))
                 {
+                    // يحافظ على تشغيل النسخ القديمة التي لا تحتوي ملف الاتصال النصي.
                     installedConnectionString = InstalledConnectionSettings.Read(installedSettings);
                     new Login().ShowDialog();
                     return;
                 }
 
-                checkUpRegApp1();
-                if (File.Exists(System.AppDomain.CurrentDomain.BaseDirectory + @"\ConectionString") == false)
-                {
-                    Maintenance_request.Support.UiMessages.Show("الملف الخاص بالأتصال غير موجود", "تطبيق طلبات الصيانة", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
-                }
-                else
-                {
-                    ConfigurationManager.AppSettings["connstring"] = File.ReadAllText(System.AppDomain.CurrentDomain.BaseDirectory + @"\ConectionString");
-                    CONSTRING = ConfigurationManager.AppSettings["connstring"];
-                }
-
-
-
-
-
-
-                Login f = new Login();
-                f.ShowDialog();
+                Maintenance_request.Support.UiMessages.Show("ملف الاتصال ConectionString غير موجود", "تطبيق طلبات الصيانة", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
             }
             catch (Exception ex)
             {

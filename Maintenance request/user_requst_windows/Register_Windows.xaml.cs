@@ -21,19 +21,24 @@ public partial class Register_Windows : MetroWindow
 {
     #region القوائم وحالة التحميل والحفظ ومصادر البيانات
     // النوع الصحيح للإدارات T_Mangment_Request، والقائمتان مرتبطتان بتصميم XAML مباشرة.
+    public ObservableCollection<T_Branch> branch_list { get; } = [];
+    public ObservableCollection<T_Location> location_list { get; } = [];
     public ObservableCollection<T_Mangment_Request> mang_list { get; } = [];
     public ObservableCollection<T_Build> building_list { get; } = [];
     private readonly RegistrationStore store;
     private readonly Func<string> computerIdProvider;
     private readonly Action<T_Maintenance_request_User> registrationCompleted;
+    private readonly short branchId;
     private readonly HashSet<Control> invalidFields = [];
-    private bool loading, loaded, saving, closed;
+    private bool loading, loaded, saving, closed, branchDataLoaded, optionsLoading;
+    private int locationLoadRevision;
     private T_Maintenance_request_User? registeredUser;
-    public Register_Windows() : this(null, null, null) { }
+    public Register_Windows() : this(App.Branch_ID, null, null, null) { }
+    public Register_Windows(short branchId) : this(branchId, null, null, null) { }
     // المصادر البديلة تسمح بفحص الواجهة والحفظ دون الجهاز أو قاعدة العمل الحقيقية.
-    public Register_Windows(Func<Cont_maintContext>? contextFactory, Func<string>? computerId, Action<T_Maintenance_request_User>? onRegistered)
+    public Register_Windows(short branchId, Func<Cont_maintContext>? contextFactory, Func<string>? computerId, Action<T_Maintenance_request_User>? onRegistered)
     {
-        store = new(contextFactory ?? CreateContext); computerIdProvider = computerId ?? ReadComputerId;
+        this.branchId = branchId; store = new(contextFactory ?? CreateContext); computerIdProvider = computerId ?? ReadComputerId;
         registrationCompleted = onRegistered ?? OpenMainWindow;
         InitializeComponent(); DataContext = this; Closed += (_, _) => closed = true;
     }
@@ -52,13 +57,17 @@ public partial class Register_Windows : MetroWindow
         loading = true; save_User.IsEnabled = false; LoadingIndicator.DeferedVisibility = true;
         try
         {
-            var options = await store.LoadAsync(); if (closed) return;
-            mang_list.Clear(); foreach (var row in options.Managements) mang_list.Add(row);
-            building_list.Clear(); foreach (var row in options.Buildings) building_list.Add(row);
-            loaded = true; ClearErrors(); txtepm_name.Focus();
+            var options = await store.LoadAsync(branchId); if (closed) return;
+            if (options.Branch is null) throw new InvalidOperationException("الفرع المحدد غير نشط أو لم يعد موجودًا.");
+            branch_list.Clear(); branch_list.Add(options.Branch); cboBranch.SelectedItem = options.Branch;
+            location_list.Clear(); foreach (var row in options.Locations) location_list.Add(row);
+            branchDataLoaded = true;
+            if (location_list.Count == 0) throw new InvalidOperationException("لا توجد مواقع مسجلة لهذا الفرع.");
+            if (location_list.Count == 1) cboLocation.SelectedIndex = 0;
+            ClearErrors(); txtepm_name.Focus();
         }
         catch (Exception ex) { if (!closed) ShowMessage("تعذر تحميل الإدارات والمباني. " + ex.GetBaseException().Message, MessageBoxImage.Error); }
-        finally { loading = false; if (!closed) { LoadingIndicator.DeferedVisibility = false; save_User.IsEnabled = loaded && !saving; } }
+        finally { loading = false; if (!closed) { LoadingIndicator.DeferedVisibility = optionsLoading; save_User.IsEnabled = loaded && !saving; } }
     }
     private static string ReadComputerId()
     {
@@ -104,6 +113,8 @@ public partial class Register_Windows : MetroWindow
             bool confirmation = txb_new_Password.Password.Length >= 3 && (string.IsNullOrEmpty(txb_sh_Password.Password) || txb_sh_Password.Password != txb_new_Password.Password);
             return Reject(confirmation ? txb_sh_Password : txb_new_Password, error);
         }
+        if (cboBranch.SelectedItem is not T_Branch) return Reject(cboBranch, "اختر الفرع.");
+        if (cboLocation.SelectedItem is not T_Location) return Reject(cboLocation, "اختر الموقع التابع للفرع.");
         if (cbomangment.SelectedItem is not T_Mangment_Request) return Reject(cbomangment, "اختر الإدارة التابع لها.");
         if (_Combo_Bulding.SelectedItem is not T_Build) return Reject(_Combo_Bulding, "اختر المبنى.");
         return true;
@@ -125,7 +136,8 @@ public partial class Register_Windows : MetroWindow
                 string computer = getCPU_ID();
                 if (string.IsNullOrWhiteSpace(computer) || computer.Length > 50) { ShowMessage("تعذرت قراءة معرّف الجهاز بصورة صحيحة؛ أعد المحاولة.", MessageBoxImage.Error); return false; }
                 registeredUser = await store.RegisterAsync(new(txtepm_name.Text, txb_new_Password.Password, txb_sh_Password.Password,
-                    computer, ((T_Mangment_Request)cbomangment.SelectedItem).Mangment_Request_ID, ((T_Build)_Combo_Bulding.SelectedItem).Build_ID));
+                    computer, branchId, ((T_Location)cboLocation.SelectedItem).Location_ID, ((T_Location)cboLocation.SelectedItem).Location,
+                    ((T_Mangment_Request)cbomangment.SelectedItem).Mangment_Request_ID, ((T_Build)_Combo_Bulding.SelectedItem).Build_ID));
                 if (closed) return true; ShowMessage("تم تسجيل المستخدم.", MessageBoxImage.Information);
             }
             // لا يتغير المستخدم الحالي قبل الاعتماد، ولا يتكرر الإدراج إذا تعذر فتح الرئيسية.
@@ -154,6 +166,36 @@ public partial class Register_Windows : MetroWindow
     }
 
     private void ShowMessage(string text, MessageBoxImage icon) => Maintenance_request.Support.UiMessages.Show(this, "تطبيق طلبات الصيانة", text, MessageBoxButton.OK, MessageBoxResult.OK, icon);
+
+    // يغيّر الموقع نطاق القوائم ويحمّل الإدارات والمباني المرتبطة به فقط.
+    private async void Location_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        Input_Changed(sender, e);
+        ClearError(cboLocation); ClearError(cbomangment); ClearError(_Combo_Bulding);
+        mang_list.Clear(); building_list.Clear(); loaded = false;
+        App.Location_ID = 0; App.Location = "";
+        if (!branchDataLoaded || cboLocation.SelectedItem is not T_Location location) return;
+        App.Branch_ID = branchId; App.Location_ID = location.Location_ID; App.Location = location.Location;
+        int revision = ++locationLoadRevision; optionsLoading = true; save_User.IsEnabled = false;
+        LoadingIndicator.DeferedVisibility = true;
+        try
+        {
+            var options = await store.LoadLocationAsync(branchId, location.Location_ID, location.Location);
+            if (closed || revision != locationLoadRevision || cboLocation.SelectedItem is not T_Location current
+                || current.Location_ID != location.Location_ID || current.Location != location.Location) return;
+            foreach (var row in options.Managements) mang_list.Add(row);
+            foreach (var row in options.Buildings) building_list.Add(row);
+            loaded = options.Managements.Count > 0 && options.Buildings.Count > 0;
+            if (!loaded) ShowMessage("لا توجد إدارات ومبانٍ مكتملة لهذا الموقع.", MessageBoxImage.Warning);
+            ClearErrors();
+        }
+        catch (Exception ex) { if (!closed) ShowMessage("تعذر تحميل خيارات الموقع. " + ex.GetBaseException().Message, MessageBoxImage.Error); }
+        finally
+        {
+            optionsLoading = false;
+            if (!closed) { LoadingIndicator.DeferedVisibility = loading; save_User.IsEnabled = loaded && !saving; }
+        }
+    }
     #endregion
 
     #region التنقل والإغلاق

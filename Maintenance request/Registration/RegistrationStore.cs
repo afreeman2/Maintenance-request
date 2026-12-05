@@ -6,16 +6,29 @@ using System.Data;
 namespace Maintenance_request.Registration;
 
 // مدخلات التسجيل؛ يبقى ترميز كلمة المرور متوافقًا مع تسجيل الدخول الحالي.
-public sealed record RegistrationDraft(string Name, string Password, string Confirmation, string ComputerId, int ManagementId, short BuildingId);
+public sealed record RegistrationDraft(string Name, string Password, string Confirmation, string ComputerId, short BranchId,
+    short LocationId, string Location, int ManagementId, short BuildingId);
 
 public sealed class RegistrationStore(Func<Cont_maintContext> createContext)
 {
     #region تحميل الخيارات والتحقق والحفظ
-    public async Task<(List<T_Mangment_Request> Managements, List<T_Build> Buildings)> LoadAsync()
+    public async Task<(T_Branch? Branch, List<T_Location> Locations)> LoadAsync(short branchId)
     {
         await using var db = createContext();
-        return (await db.T_Mangment_Requests.AsNoTracking().OrderBy(x => x.Mangment_Request).ToListAsync(),
-            await db.T_Builds.AsNoTracking().OrderBy(x => x.Build).ToListAsync());
+        var branch = await db.T_Branches.AsNoTracking().SingleOrDefaultAsync(x => x.Branch_ID == branchId && x.st == true);
+        var locations = await db.T_Locations.AsNoTracking().Where(x => x.Branch_ID == branchId)
+            .OrderBy(x => x.Location).ThenBy(x => x.Location_ID).ToListAsync();
+        return (branch, locations);
+    }
+
+    public async Task<(List<T_Mangment_Request> Managements, List<T_Build> Buildings)> LoadLocationAsync(
+        short branchId, short locationId, string location)
+    {
+        await using var db = createContext();
+        return (await db.T_Mangment_Requests.AsNoTracking().Where(x => x.Branch_ID == branchId
+                && x.Location_ID == locationId && x.Location == location).OrderBy(x => x.Mangment_Request).ToListAsync(),
+            await db.T_Builds.AsNoTracking().Where(x => x.Branch_ID == branchId
+                && x.Location_ID == locationId && x.Location == location).OrderBy(x => x.Build).ToListAsync());
     }
     public static string? PasswordError(string password, string confirmation)
     {
@@ -37,12 +50,23 @@ public sealed class RegistrationStore(Func<Cont_maintContext> createContext)
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         // المساواة حرفية؛ علامات % و_ في الاسم ليست رموز بحث Like.
         if (await db.T_Maintenance_request_Users.AnyAsync(x => x.PC_ID == draft.ComputerId && x.User_Name == name)) throw new DuplicateRegistrationException();
-        if (!await db.T_Mangment_Requests.AnyAsync(x => x.Mangment_Request_ID == draft.ManagementId)) throw new ArgumentException("الإدارة المختارة غير موجودة؛ أعد تحميل القائمة.");
-        if (!await db.T_Builds.AnyAsync(x => x.Build_ID == draft.BuildingId)) throw new ArgumentException("المبنى المختار غير موجود؛ أعد تحميل القائمة.");
+        if (draft.BranchId != App.Branch_ID || draft.LocationId != App.Location_ID || draft.Location != App.Location)
+            throw new ArgumentException("الفرع أو الموقع المختار تغيّر؛ أعد تحميل الخيارات.");
+        var location = await db.T_Locations.SingleOrDefaultAsync(x => x.Branch_ID == draft.BranchId
+            && x.Location_ID == draft.LocationId && x.Location == draft.Location)
+            ?? throw new ArgumentException("الموقع المختار لا يتبع الفرع الحالي أو لم يعد موجودًا؛ أعد تحميل الخيارات.");
+        var management = await db.T_Mangment_Requests.SingleOrDefaultAsync(x => x.Mangment_Request_ID == draft.ManagementId
+            && x.Branch_ID == draft.BranchId && x.Location_ID == draft.LocationId && x.Location == draft.Location)
+            ?? throw new ArgumentException("الإدارة المختارة لا تتبع الموقع الحالي؛ أعد تحميل الخيارات.");
+        var build = await db.T_Builds.SingleOrDefaultAsync(x => x.Build_ID == draft.BuildingId
+            && x.Branch_ID == draft.BranchId && x.Location_ID == draft.LocationId && x.Location == draft.Location)
+            ?? throw new ArgumentException("المبنى المختار لا يتبع الموقع الحالي؛ أعد تحميل الخيارات.");
         var user = new T_Maintenance_request_User
         {
             User_Name = name, PassWord = App.encrypt(draft.Password), PC_ID = draft.ComputerId,
             Mangment_Request_ID = draft.ManagementId, Build_ID = draft.BuildingId,
+            Branch_ID = draft.BranchId, Location_ID = draft.LocationId, Location = draft.Location,
+            T_Location = location, Mangment_Request = management, Build = build,
             State = true, ISsound = true, Sound_CHoise = 2
         };
         db.T_Maintenance_request_Users.Add(user);

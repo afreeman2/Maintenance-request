@@ -62,7 +62,8 @@ public partial class MainWindow : MetroWindow
         // نفس ثقافة التطبيق الأصلي، لتبقى التواريخ والأدوات عربية على جميع الأجهزة.
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = new("ar-LY");
         System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = new("ar-LY");
-        lus.Text = App.curr_user?.User_Name ?? ""; WelcomeText.Text = "مرحبًا، " + lus.Text;
+        lus.Text = App.curr_user?.User_Name ?? "";
+        WelcomeText.Text = $"مرحبًا، {lus.Text} — {App.Branch_Name} / {App.Location}";
         vesion.Text = "الإصدار " + (typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "2.0.0.0");
         timer_Tick(this, EventArgs.Empty); clockTimer.Start();
         try
@@ -80,7 +81,7 @@ public partial class MainWindow : MetroWindow
     }
     private async Task<ObservableCollection<T_Notif_Action_User>> GetUserNotificationsAsync(long userId)
     {
-        clientNotificationState.Configure(userId, requestNotificationStorageDirectory);
+        clientNotificationState.Configure(userId, App.Branch_ID, App.Location_ID, App.Location, requestNotificationStorageDirectory);
         var rows = await new RequestClientStore(CreateReplyContext).LoadAsync(userId);
         SetDashboardRequests(rows);
         return new(rows.Where(x => !clientNotificationState.IsDismissed(x)));
@@ -198,7 +199,7 @@ public partial class MainWindow : MetroWindow
         AccountFlyout.IsOpen = true; SavePreferencesButton.IsEnabled = false; AccountDetails.Text = "جاري تحميل بيانات الحساب...";
         try
         {
-            var options = await new RegistrationStore(CreateReplyContext).LoadAsync();
+            var options = await new RegistrationStore(CreateReplyContext).LoadLocationAsync(App.Branch_ID, App.Location_ID, App.Location);
             AccountManagement.ItemsSource = options.Managements; AccountBuilding.ItemsSource = options.Buildings;
             var user = App.curr_user; AccountName.Text = user.User_Name;
             AccountManagement.SelectedValue = user.Mangment_Request_ID; AccountBuilding.SelectedValue = user.Build_ID;
@@ -225,9 +226,11 @@ public partial class MainWindow : MetroWindow
         try
         {
             long owner = App.curr_user.User_ID;
-            var user = await new AccountStore(CreateReplyContext).SaveProfileAsync(owner, AccountName.Text, management.Mangment_Request_ID, building.Build_ID, SoundEnabled.IsChecked == true, choice);
+            var user = await new AccountStore(CreateReplyContext).SaveProfileAsync(owner, App.Branch_ID, App.Location_ID, App.Location,
+                AccountName.Text, management.Mangment_Request_ID, building.Build_ID, SoundEnabled.IsChecked == true, choice);
             if (App.curr_user.User_ID == owner) App.curr_user = user;
-            lus.Text = user.User_Name; WelcomeText.Text = "مرحبًا، " + user.User_Name;
+            lus.Text = user.User_Name;
+            WelcomeText.Text = $"مرحبًا، {lus.Text} — {App.Branch_Name} / {App.Location}";
             AccountFlyout.IsOpen = false; UiMessages.Show(this, "حسابي", "تم حفظ بيانات الحساب.", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (ArgumentException ex) { FieldFeedback.Reject(AccountName, ex.Message); }

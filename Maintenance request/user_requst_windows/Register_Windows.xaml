@@ -253,8 +253,40 @@
                         <RowDefinition Height="104"/>
                         <RowDefinition Height="104"/>
                         <RowDefinition Height="104"/>
+                        <RowDefinition Height="104"/>
                     </Grid.RowDefinitions>
-                    <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="18"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="الفرع" Style="{StaticResource Registration.Label}"/>
+                            <Border Style="{StaticResource Registration.Surface}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="38"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <icons:PackIconMaterial Kind="SourceBranch"/>
+                                    <ComboBox x:Name="cboBranch" Grid.Column="1" Style="{StaticResource Registration.Input}"
+                                              ItemsSource="{Binding branch_list}" DisplayMemberPath="Branch" IsEnabled="False" AutomationProperties.Name="الفرع المحدد"/>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="الموقع" Style="{StaticResource Registration.Label}"/>
+                            <Border Style="{StaticResource Registration.Surface}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="38"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <icons:PackIconMaterial Kind="MapMarkerOutline"/>
+                                    <ComboBox x:Name="cboLocation" Grid.Column="1" Style="{StaticResource Registration.Input}"
+                                              ItemsSource="{Binding location_list}" DisplayMemberPath="Location" SelectedValuePath="Location_ID"
+                                              SelectionChanged="Location_SelectionChanged" TabIndex="1" PreviewKeyUp="Input_PreviewKeyUp" AutomationProperties.Name="الموقع"/>
+                                </Grid>
+                            </Border>
+                            <TextBlock x:Name="LocationError" Tag="{Binding ElementName=cboLocation}" Style="{StaticResource Registration.ErrorText}"/>
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel Grid.Row="1">
                         <TextBlock Text="اسم المستخدم" Style="{StaticResource Registration.Label}"/>
                         <Border Style="{StaticResource Registration.Surface}">
                             <Grid>
@@ -263,12 +295,12 @@
                                     <ColumnDefinition/>
                                 </Grid.ColumnDefinitions>
                                 <icons:PackIconMaterial Kind="AccountOutline"/>
-                                <TextBox x:Name="txtepm_name" Grid.Column="1" Style="{StaticResource Registration.Input}" MaxLength="100" TabIndex="1" TextChanged="Input_Changed" PreviewTextInput="Input_PreviewTextInput" PreviewKeyUp="Input_PreviewKeyUp"/>
+                                <TextBox x:Name="txtepm_name" Grid.Column="1" Style="{StaticResource Registration.Input}" MaxLength="100" TabIndex="2" TextChanged="Input_Changed" PreviewTextInput="Input_PreviewTextInput" PreviewKeyUp="Input_PreviewKeyUp"/>
                             </Grid>
                         </Border>
                         <TextBlock x:Name="NameError" Tag="{Binding ElementName=txtepm_name}" Style="{StaticResource Registration.ErrorText}"/>
                     </StackPanel>
-                    <Grid Grid.Row="1">
+                    <Grid Grid.Row="2">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition/>
                             <ColumnDefinition Width="18"/>
@@ -283,7 +315,7 @@
                                         <ColumnDefinition/>
                                     </Grid.ColumnDefinitions>
                                     <icons:PackIconMaterial Kind="LockOutline"/>
-                                    <PasswordBox x:Name="txb_new_Password" Grid.Column="1" Style="{StaticResource Registration.Input}" MaxLength="12" TabIndex="2" PasswordChanged="Input_Changed" PreviewTextInput="Input_PreviewTextInput" PreviewKeyUp="Input_PreviewKeyUp"/>
+                                    <PasswordBox x:Name="txb_new_Password" Grid.Column="1" Style="{StaticResource Registration.Input}" MaxLength="12" TabIndex="3" PasswordChanged="Input_Changed" PreviewTextInput="Input_PreviewTextInput" PreviewKeyUp="Input_PreviewKeyUp"/>
                                 </Grid>
                             </Border>
                             <TextBlock x:Name="PasswordError" Tag="{Binding ElementName=txb_new_Password}" Style="{StaticResource Registration.ErrorText}"/>
@@ -297,13 +329,13 @@
                                         <ColumnDefinition/>
                                     </Grid.ColumnDefinitions>
                                     <icons:PackIconMaterial Kind="LockCheckOutline"/>
-                                    <PasswordBox x:Name="txb_sh_Password" Grid.Column="1" Style="{StaticResource Registration.Input}" MaxLength="12" TabIndex="3" PasswordChanged="Input_Changed" PreviewTextInput="Input_PreviewTextInput" PreviewKeyUp="Input_PreviewKeyUp"/>
+                                    <PasswordBox x:Name="txb_sh_Password" Grid.Column="1" Style="{StaticResource Registration.Input}" MaxLength="12" TabIndex="4" PasswordChanged="Input_Changed" PreviewTextInput="Input_PreviewTextInput" PreviewKeyUp="Input_PreviewKeyUp"/>
                                 </Grid>
                             </Border>
                             <TextBlock x:Name="ConfirmationError" Tag="{Binding ElementName=txb_sh_Password}" Style="{StaticResource Registration.ErrorText}"/>
                         </StackPanel>
                     </Grid>
-                    <Grid Grid.Row="2">
+                    <Grid Grid.Row="3">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition/>
                             <ColumnDefinition Width="18"/>
@@ -318,7 +350,7 @@
                                         <ColumnDefinition/>
                                     </Grid.ColumnDefinitions>
                                     <icons:PackIconMaterial Kind="OfficeBuildingOutline"/>
-                                    <ComboBox x:Name="cbomangment" Grid.Column="1" Style="{StaticResource Registration.Input}" TabIndex="4" ItemsSource="{Binding mang_list}" DisplayMemberPath="Mangment_Request" SelectedValuePath="Mangment_Request_ID" SelectionChanged="Input_Changed" PreviewKeyUp="Input_PreviewKeyUp"/>
+                                    <ComboBox x:Name="cbomangment" Grid.Column="1" Style="{StaticResource Registration.Input}" TabIndex="5" ItemsSource="{Binding mang_list}" DisplayMemberPath="Mangment_Request" SelectedValuePath="Mangment_Request_ID" SelectionChanged="Input_Changed" PreviewKeyUp="Input_PreviewKeyUp"/>
                                 </Grid>
                             </Border>
                             <TextBlock x:Name="ManagementError" Tag="{Binding ElementName=cbomangment}" Style="{StaticResource Registration.ErrorText}"/>
@@ -332,7 +364,7 @@
                                         <ColumnDefinition/>
                                     </Grid.ColumnDefinitions>
                                     <icons:PackIconMaterial Kind="Domain"/>
-                                    <ComboBox x:Name="_Combo_Bulding" Grid.Column="1" Style="{StaticResource Registration.Input}" TabIndex="5" ItemsSource="{Binding building_list}" DisplayMemberPath="Build" SelectedValuePath="Build_ID" SelectionChanged="Input_Changed" PreviewKeyUp="Input_PreviewKeyUp"/>
+                                    <ComboBox x:Name="_Combo_Bulding" Grid.Column="1" Style="{StaticResource Registration.Input}" TabIndex="6" ItemsSource="{Binding building_list}" DisplayMemberPath="Build" SelectedValuePath="Build_ID" SelectionChanged="Input_Changed" PreviewKeyUp="Input_PreviewKeyUp"/>
                                 </Grid>
                             </Border>
                             <TextBlock x:Name="BuildingError" Tag="{Binding ElementName=_Combo_Bulding}" Style="{StaticResource Registration.ErrorText}"/>

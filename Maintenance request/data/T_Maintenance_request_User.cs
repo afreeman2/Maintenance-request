@@ -29,9 +29,17 @@ public partial class T_Maintenance_request_User
 
     public short? Don_Request { get; set; }
 
+    public short Location_ID { get; set; }
+
+    public string Location { get; set; }
+
+    public short Branch_ID { get; set; }
+
     public virtual T_Build Build { get; set; }
 
-    public virtual T_Mangment_Request Mangment_Request { get; set; }
+    public virtual T_Location T_Location { get; set; }
 
     public virtual ICollection<T_Maintenance_Request> T_Maintenance_Requests { get; set; } = new List<T_Maintenance_Request>();
+
+    public virtual T_Mangment_Request Mangment_Request { get; set; }
 }

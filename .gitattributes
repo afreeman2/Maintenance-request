@@ -1,7 +1,6 @@
 ###############################################################################
 # Set default behavior to automatically normalize line endings.
 * text=auto
-
 # Set default behavior for command prompt diff.
 #
 # This is need for earlier builds of msysgit that does not have it on by
@@ -49,6 +48,6 @@
 #*.RTF   diff=astextplain
 # حفظ المثبت الكبير عبر Git LFS حتى ينجح رفعه إلى GitHub.
 output/MaintenanceRequestSetup/Setup.exe filter=lfs diff=lfs merge=lfs -text
-
 # نرفع ملفات إصدار Release عبر Git LFS مع كل التزام يحتوي تحديثاتها.
 "/Maintenance request/bin/x64/Release/**" filter=lfs diff=lfs merge=lfs -text
+output/MaintenanceRequestSetup/*.exe filter=lfs diff=lfs merge=lfs -text

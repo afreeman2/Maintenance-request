@@ -19,11 +19,19 @@
    "T4TemplatePath": null,
    "Tables": [
       {
+         "Name": "[dbo].[T_Branch]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[dbo].[T_Build]",
          "ObjectType": 0
       },
       {
          "Name": "[dbo].[T_Emergency_MaintenanceCosts]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[T_Locations]",
          "ObjectType": 0
       },
       {
@@ -44,10 +52,6 @@
       },
       {
          "Name": "[dbo].[T_Notif_Action_Users]",
-         "ObjectType": 0
-      },
-      {
-         "Name": "[dbo].[T_Request_notification]",
          "ObjectType": 0
       },
       {

@@ -33,7 +33,7 @@ public partial class MainWindow
     private async Task LoadAndReceiveRepliesAsync(CancellationToken token)
     {
         long owner = App.curr_user.User_ID;
-        clientNotificationState.Configure(owner, requestNotificationStorageDirectory);
+        clientNotificationState.Configure(owner, App.Branch_ID, App.Location_ID, App.Location, requestNotificationStorageDirectory);
         var store = new RequestClientStore(CreateReplyContext);
         var (snapshot, pendingCancellations) = await store.LoadRepliesAsync(owner, token);
         if (token.IsCancellationRequested || App.curr_user.User_ID != owner) return;
@@ -111,7 +111,7 @@ public partial class MainWindow
         var row = await store.CompletedNoticeAsync(requestId, owner);
         if (row.OP_ID == 3 && row.state == 0 && !await store.ReceiveAsync(requestId, owner, 3))
             row = await store.CompletedNoticeAsync(requestId, owner);
-        clientNotificationState.Configure(owner, requestNotificationStorageDirectory);
+        clientNotificationState.Configure(owner, App.Branch_ID, App.Location_ID, App.Location, requestNotificationStorageDirectory);
         clientNotificationState.MarkShown(row); clientNotificationState.Dismiss(row);
         foreach (var item in list_request.Where(x => x.ID == requestId).ToArray()) list_request.Remove(item);
         UpdateUIElements();
